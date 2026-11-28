@@ -29,8 +29,9 @@ public class ItemService {
     }
 
     public Item findById(long id) {
-        log.info("item lookup id={} pool={}", id, businessDataSource.getPoolName());
         Item item = itemMapper.findById(id);
+        log.info("item lookup id={} pool={} found={}",
+                id, businessDataSource.getPoolName(), item != null);
         if (item == null) {
             return null;
         }

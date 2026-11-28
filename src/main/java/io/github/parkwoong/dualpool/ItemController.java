@@ -3,6 +3,8 @@ package io.github.parkwoong.dualpool;
 import com.zaxxer.hikari.HikariDataSource;
 import com.zaxxer.hikari.HikariPoolMXBean;
 import io.github.parkwoong.dualpool.mapper.audit.AuditMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,6 +16,8 @@ import java.util.Map;
 
 @RestController
 public class ItemController {
+    private static final Logger log = LoggerFactory.getLogger(ItemController.class);
+
     private final ItemService itemService;
     private final AuditMapper auditMapper;
     private final HikariDataSource businessDataSource;
@@ -38,8 +42,10 @@ public class ItemController {
 
     @GetMapping("/api/audit/count")
     public Map<String, Integer> auditCount() {
+        int count = auditMapper.count();
+        log.info("audit count pool={} count={}", auditDataSource.getPoolName(), count);
         Map<String, Integer> result = new LinkedHashMap<>();
-        result.put("count", auditMapper.count());
+        result.put("count", count);
         return result;
     }
 

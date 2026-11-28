@@ -25,6 +25,8 @@ src/test/java/io/github/parkwoong/dualpool/DualPoolTest.java
 `DatabaseConfig` creates two Hikari pools and binds each MyBatis mapper to its own
 `SqlSessionFactory`. Both pools connect to the same in-memory H2 database. The business pool
 has two connections; the audit pool has one.
+Constructor parameter qualifiers select the correct pool when injecting two `HikariDataSource`
+beans of the same type.
 
 `ItemService` reads an item through `business-pool`, then writes an access record through
 `audit-pool`. An audit failure writes an application warning and does not change a successful
@@ -85,6 +87,8 @@ Look for `pool=business-pool` and `pool=audit-pool` in the application log.
 }
 ~~~
 
+The application log includes `audit count pool=audit-pool count=1`.
+
 ##### 3. Inspect both pools
 
 **Request**
@@ -140,6 +144,7 @@ src/test/java/io/github/parkwoong/dualpool/DualPoolTest.java
 `DatabaseConfig`가 Hikari 풀 2개를 만들고 MyBatis 매퍼를 각각의
 `SqlSessionFactory`에 연결한다. 두 풀은 같은 인메모리 H2 DB를 사용한다.
 업무용 풀은 최대 2개, 로깅용 풀은 최대 1개의 커넥션을 사용한다.
+같은 `HikariDataSource` 타입 두 개는 생성자 인자의 `@Qualifier`로 구분한다.
 
 `ItemService`는 `business-pool`에서 항목을 조회하고 `audit-pool`에 조회 기록을
 저장한다. 로깅이 실패하면 애플리케이션 경고 로그를 남기고 조회 성공 응답은 유지한다.
@@ -199,6 +204,8 @@ mvn spring-boot:run
   "count": 1
 }
 ~~~
+
+애플리케이션 로그에서 `audit count pool=audit-pool count=1` 확인.
 
 ##### 3. 두 풀 상태 확인
 
