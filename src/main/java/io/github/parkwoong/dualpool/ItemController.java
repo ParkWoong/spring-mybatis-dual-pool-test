@@ -22,16 +22,19 @@ public class ItemController {
     private final AuditMapper auditMapper;
     private final HikariDataSource businessDataSource;
     private final HikariDataSource auditDataSource;
+    private final BenchmarkMetrics metrics;
 
     public ItemController(
             ItemService itemService,
             AuditMapper auditMapper,
             @Qualifier("businessDataSource") HikariDataSource businessDataSource,
-            @Qualifier("auditDataSource") HikariDataSource auditDataSource) {
+            @Qualifier("auditDataSource") HikariDataSource auditDataSource,
+            BenchmarkMetrics metrics) {
         this.itemService = itemService;
         this.auditMapper = auditMapper;
         this.businessDataSource = businessDataSource;
         this.auditDataSource = auditDataSource;
+        this.metrics = metrics;
     }
 
     @GetMapping("/api/items/{id}")
@@ -55,6 +58,11 @@ public class ItemController {
         result.put("business", poolState(businessDataSource));
         result.put("audit", poolState(auditDataSource));
         return result;
+    }
+
+    @GetMapping("/api/bench/metrics")
+    public Map<String, Long> metrics() {
+        return metrics.snapshot();
     }
 
     private static Map<String, Object> poolState(HikariDataSource dataSource) {

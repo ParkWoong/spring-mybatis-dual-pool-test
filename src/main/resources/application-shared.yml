@@ -1,0 +1,7 @@
+sample:
+  pool:
+    mode: shared
+  datasource:
+    business:
+      pool-name: shared-pool
+      maximum-pool-size: 3

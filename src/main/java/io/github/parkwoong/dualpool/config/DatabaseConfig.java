@@ -12,6 +12,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 import javax.sql.DataSource;
 
@@ -29,9 +30,17 @@ public class DatabaseConfig {
     }
 
     @Bean
+    @ConditionalOnProperty(name = "sample.pool.mode", havingValue = "split", matchIfMissing = true)
     @ConfigurationProperties("sample.datasource.audit")
     public HikariDataSource auditDataSource() {
         return new HikariDataSource();
+    }
+
+    @Bean("auditDataSource")
+    @ConditionalOnProperty(name = "sample.pool.mode", havingValue = "shared")
+    public HikariDataSource sharedAuditDataSource(
+            @Qualifier("businessDataSource") HikariDataSource businessDataSource) {
+        return businessDataSource;
     }
 
     @Bean
